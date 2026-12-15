@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import SearchBar from '../components/SearchBar';
 import './Home.css';
 
@@ -17,6 +18,10 @@ const Home = () => { // 인기 종목 리스트 바꿔줘야함.
         <div className="search-form">
           <SearchBar />
         </div>
+
+        <Link to="/portfolio" className="portfolio-link">
+          💼 내 보유종목 보기
+        </Link>
       </div>
 
       <div className="home-features">
