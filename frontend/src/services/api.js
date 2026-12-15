@@ -246,12 +246,12 @@ export const getDashboard = async (symbol, period = '1mo', interval = '1d') => {
     .then(result => {
       // 성공 시 캐시 저장
       requestCache.set(cacheKey, {
-        data: result.data,
+        data: result, // 응답 인터셉터가 이미 response.data를 반환함
         timestamp: Date.now()
       });
       requestCache.delete(`${cacheKey}-pending`);
       console.log('[API] getDashboard SUCCESS, cached result');
-      return result.data;
+      return result;
     })
     .catch(error => {
       requestCache.delete(`${cacheKey}-pending`);
