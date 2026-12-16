@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { getHoldings, getPortfolioStatus } from '../services/api';
 import './Portfolio.css';
 
+const TOKEN_KEY = 'portfolioAccessToken';
+
 // ---- 포맷 유틸 (토스 API 금액/비율은 문자열 decimal) ----
 
 const toNum = (v) => (v === null || v === undefined || v === '' ? null : Number(v));
@@ -65,7 +67,9 @@ const Portfolio = () => {
   const [error, setError] = useState(null); // { status, message }
   const [updatedAt, setUpdatedAt] = useState(null);
 
-  const load = useCallback(async () => {
+  const [tokenInput, setTokenInput] = useState('');
+
+  const load = useCallback(async (tokenOverride) => {
     setLoading(true);
     setError(null);
     try {
@@ -76,12 +80,25 @@ const Portfolio = () => {
         setError({ notConfigured: true });
         return;
       }
-      const result = await getHoldings();
+      // 접근 토큰은 탭을 닫으면 사라지도록 sessionStorage 에만 보관한다
+      const token = tokenOverride ?? sessionStorage.getItem(TOKEN_KEY) ?? '';
+      if (status.tokenRequired && !token) {
+        setData(null);
+        setError({ needToken: true });
+        return;
+      }
+      const result = await getHoldings(undefined, token);
+      if (token) sessionStorage.setItem(TOKEN_KEY, token);
       setData(result);
       setUpdatedAt(new Date());
     } catch (e) {
       setData(null);
-      setError({ message: e.message || '알 수 없는 오류' });
+      if (String(e.message).includes('접근 토큰')) {
+        sessionStorage.removeItem(TOKEN_KEY);
+        setError({ needToken: true, message: '접근 토큰이 올바르지 않습니다.' });
+      } else {
+        setError({ message: e.message || '알 수 없는 오류' });
+      }
     } finally {
       setLoading(false);
     }
@@ -90,6 +107,11 @@ const Portfolio = () => {
   useEffect(() => {
     load();
   }, [load]);
+
+  const submitToken = (e) => {
+    e.preventDefault();
+    if (tokenInput.trim()) load(tokenInput.trim());
+  };
 
   const overview = data?.overview;
   const items = overview?.items ?? [];
@@ -107,7 +129,7 @@ const Portfolio = () => {
             </p>
           )}
         </div>
-        <button className="pf-refresh" onClick={load} disabled={loading}>
+        <button className="pf-refresh" onClick={() => load()} disabled={loading}>
           {loading ? '불러오는 중…' : '새로고침'}
         </button>
       </div>
@@ -125,11 +147,31 @@ const Portfolio = () => {
         </div>
       )}
 
-      {error && !error.notConfigured && (
+      {error?.needToken && (
+        <form className={`pf-card ${error.message ? 'pf-error' : ''}`} onSubmit={submitToken}>
+          <h3>접근 토큰이 필요합니다</h3>
+          <p className="pf-hint">
+            {error.message || '서버의 PORTFOLIO_ACCESS_TOKEN 값을 입력하세요. 이 탭을 닫으면 사라집니다.'}
+          </p>
+          <div className="pf-token-row">
+            <input
+              type="password"
+              className="pf-token-input"
+              value={tokenInput}
+              onChange={(e) => setTokenInput(e.target.value)}
+              placeholder="접근 토큰"
+              autoComplete="off"
+            />
+            <button className="pf-refresh" type="submit" disabled={loading}>확인</button>
+          </div>
+        </form>
+      )}
+
+      {error && !error.notConfigured && !error.needToken && (
         <div className="pf-card pf-error">
           <h3>보유종목을 가져오지 못했습니다</h3>
           <p>{error.message}</p>
-          <button className="pf-refresh" onClick={load}>다시 시도</button>
+          <button className="pf-refresh" onClick={() => load()}>다시 시도</button>
         </div>
       )}
 

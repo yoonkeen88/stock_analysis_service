@@ -31,6 +31,9 @@ class Settings(BaseSettings):
     TOSS_ACCOUNT_SEQ: Optional[int] = None  # default: first BROKERAGE account
     TOSS_BASE_URL: str = "https://openapi.tossinvest.com"
     TOSS_CACHE_SECONDS: int = 30
+    # Access token required to read /portfolio. If unset, /portfolio is only
+    # reachable directly from this machine (loopback, no proxy headers).
+    PORTFOLIO_ACCESS_TOKEN: Optional[str] = None
 
     # ML Models
     ML_MODEL_PATH: str = "./models"

@@ -269,14 +269,15 @@ export const getDashboard = async (symbol, period = '1mo', interval = '1d') => {
  * 백엔드에 TOSS_CLIENT_ID / TOSS_CLIENT_SECRET 이 설정되어 있어야 합니다.
  * @param {string} [symbol] - 특정 종목만 조회할 때
  */
-export const getHoldings = async (symbol) => {
+export const getHoldings = async (symbol, accessToken) => {
   // 응답 인터셉터가 이미 response.data 를 반환한다
   return apiClient.get('/portfolio/holdings', {
     params: symbol ? { symbol } : undefined,
+    headers: accessToken ? { 'X-Portfolio-Token': accessToken } : undefined,
   });
 };
 
-/** 토스증권 연동 설정 여부 ({ configured: boolean }) */
+/** 토스증권 연동 설정 여부 ({ configured: boolean, tokenRequired: boolean }) */
 export const getPortfolioStatus = async () => {
   return apiClient.get('/portfolio/status');
 };
