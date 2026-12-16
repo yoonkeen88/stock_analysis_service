@@ -4,6 +4,7 @@ import SplashScreen from './components/SplashScreen';
 import ThemeToggle from './components/ThemeToggle';
 import Home from './pages/Home';
 import Dashboard from './pages/Dashboard';
+import Portfolio from './pages/Portfolio';
 import './styles/global.css';
 import './App.css';
 
@@ -35,7 +36,8 @@ function App() {
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/dashboard/:symbol" element={<Dashboard />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
+              <Route path="/portfolio" element={<Portfolio />} />
+              <Route path="*"element={<Navigate to="/" replace />} />
             </Routes>
           </div>
         </Router>

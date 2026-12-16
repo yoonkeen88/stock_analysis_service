@@ -23,7 +23,18 @@ class Settings(BaseSettings):
     
     # External APIs
     YFINANCE_ENABLED: bool = True
-    
+
+    # Toss Securities Open API (read-only portfolio lookup)
+    # Leave client id/secret empty to disable the portfolio feature.
+    TOSS_CLIENT_ID: Optional[str] = None
+    TOSS_CLIENT_SECRET: Optional[str] = None
+    TOSS_ACCOUNT_SEQ: Optional[int] = None  # default: first BROKERAGE account
+    TOSS_BASE_URL: str = "https://openapi.tossinvest.com"
+    TOSS_CACHE_SECONDS: int = 30
+    # Access token required to read /portfolio. If unset, /portfolio is only
+    # reachable directly from this machine (loopback, no proxy headers).
+    PORTFOLIO_ACCESS_TOKEN: Optional[str] = None
+
     # ML Models
     ML_MODEL_PATH: str = "./models"
     
